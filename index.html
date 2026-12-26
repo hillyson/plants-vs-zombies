@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#214b36"><meta name="description" content="经典庭院，熟悉的伙伴。打开就能玩的植物大战僵尸网页版。">
   <title>植物大战僵尸 · 庭院保卫战</title>
   <link rel="icon" href="assets/Peashooter.gif"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css">
-  <script defer src="engine.js"></script><script defer src="app.js"></script>
+  <script defer src="engine.js"></script><script defer src="fusion-art.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -33,7 +33,7 @@
       <div class="toast" id="toast" role="status"></div>
     </div>
     <div class="mobile-overview mobile-only" id="mobile-overview" hidden><button id="overview-jump" aria-label="草坪缩略图，点击移动视野"><canvas id="overview-map" width="540" height="88"></canvas></button><span>左右滑动草坪<br>点缩略图定位</span></div>
-    <div class="game-status"><div class="level-info"><span class="level-icon">⚑</span><div><strong id="level-name">冒险模式 · 第 1 关</strong><span id="level-caption">宁静的白天</span></div></div><div class="wave-progress"><span id="wave-label">准备阶段</span><div class="progress-track"><div id="progress-fill"></div><span class="flag one">⚑</span><span class="flag two">⚑</span><span class="flag three">⚑</span></div></div><div class="kill-count"><span>已击退</span><strong id="kill-count">0</strong><span>只僵尸</span></div><button id="restart" class="restart-button" title="重新开始本关">↻ <span>重新开始</span></button></div>
+    <div class="game-status"><div class="level-info"><span class="level-icon">⚑</span><div><strong id="level-name">冒险模式 · 第 1 关</strong><span id="level-caption">宁静的白天</span></div></div><button id="fusion-book" title="选卡后点已有植物，同种升级，异种合成"><b>✦ 合成图鉴</b><span>选卡后点已有植物</span></button><div class="wave-progress"><span id="wave-label">准备阶段</span><div class="progress-track"><div id="progress-fill"></div><span class="flag one">⚑</span><span class="flag two">⚑</span><span class="flag three">⚑</span></div></div><div class="kill-count"><span>已击退</span><strong id="kill-count">0</strong><span>只僵尸</span></div><button id="restart" class="restart-button" title="重新开始本关">↻ <span>重新开始</span></button></div>
   </section>
   <section class="field-notes" aria-label="游戏提示"><div class="note-heading"><span>✳</span><div><strong>庭院生存小贴士</strong><small>A LITTLE STRATEGY GOES A LONG WAY</small></div></div><div class="field-note"><span class="note-number">01</span><p><strong>阳光是第一生产力</strong><span>默认自动拾取阳光，向日葵让收入更稳定。</span></p></div><div class="field-note"><span class="note-number">02</span><p><strong>让每一行都有守护者</strong><span>射手在后，坚果在前，搭配才是关键。</span></p></div><div class="field-note"><span class="note-number">03</span><p><strong>给自己留一张底牌</strong><span>樱桃炸弹，解决那些棘手的大场面。</span></p></div></section>
   <footer><span class="developer-credit">游戏由乐一 Louis开发<span class="footer-leaf">❧</span></span><span>经典玩法 · 即开即玩 <span class="footer-divider">/</span> <button id="credits">关于这个小院</button></span></footer>

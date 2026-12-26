@@ -14,7 +14,7 @@ const fs = require('node:fs');
   try {
     await page.goto(`${base}?test=1`);
     await page.locator('.seed-card').first().waitFor();
-    assert.equal(await page.locator('.seed-card').count(), 8); assert.equal(await page.locator('.lawn-cell').count(), 45);
+    assert.equal(await page.locator('.seed-card').count(), 9); assert.equal(await page.locator('.lawn-cell').count(), 45);
     await page.click('#mode-free');
     await page.keyboard.press('2');
     for (let row=0;row<5;row++) for(let col=0;col<9;col++) await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();
@@ -63,7 +63,13 @@ const fs = require('node:fs');
     assert.equal(await page.locator('#sun-count').textContent(), '0');
     assert.equal(await page.locator('.plant-entity').count(), 2);
     await page.locator('[data-row="0"][data-col="1"]').click();
-    assert.match(await page.locator('#toast').textContent(), /已经有植物/);
+    assert.equal(await page.locator('#confirm-fusion').isDisabled(), true);
+    assert.match(await page.locator('.fusion-error').innerText(), /阳光不足/);
+    await page.click('#cancel-fusion');
+    await page.keyboard.press('1');
+    await page.locator('[data-row="0"][data-col="0"]').click();
+    assert.match(await page.locator('.fusion-preview').textContent(), /双阳葵/);
+    await page.click('#cancel-fusion');
     await page.waitForTimeout(3300);
     await page.locator('.sun-entity').first().click();
     assert.ok(Number(await page.locator('#sun-count').textContent()) >= 25);
@@ -75,7 +81,8 @@ const fs = require('node:fs');
     await page.keyboard.press('Space');
     assert.equal(await page.evaluate(() => __pvz.game.status), 'playing');
     await page.click('#almanac');
-    assert.equal(await page.locator('.almanac-entry').count(), 8);
+    assert.equal(await page.locator('.almanac-entry').count(), 9);
+    assert.match(await page.locator('.almanac-entry').filter({ hasText: '香蕉' }).textContent(), /回旋穿透/);
     assert.equal(await page.evaluate(() => __pvz.game.status), 'paused');
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => __pvz.game.status), 'playing');
@@ -233,6 +240,175 @@ const fs = require('node:fs');
     await page.click('#close-dialog');
     console.log('PASS melon: shortcut 8, repeated preparation, sprite, airborne projectile, direct/splash impact, almanac');
 
+    await page.evaluate(() => __pvz.reset(1, 'free'));
+    await page.keyboard.press('9');
+    const banana = page.locator('[data-type="Banana"]');
+    assert.equal(await banana.getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-row="2"][data-col="0"]').click();
+    assert.equal(await page.locator('.banana-plant img').getAttribute('src'), 'assets/Banana.png');
+    await page.click('#start');
+    assert.equal(await banana.locator('.seed-cost').textContent(), '150');
+    await page.evaluate(() => {
+      const g = __pvz.game;
+      g.spawn('Zombie', 2, 430); g.spawn('ConeheadZombie', 2, 780);
+      __pvz.advance(.85); g.pause();
+    });
+    const blade = page.locator('.banana-projectile');
+    await blade.locator('img').evaluate(img => img.decode());
+    const outbound = await blade.boundingBox();
+    await page.screenshot({ path: 'test-results/banana-desktop.png', fullPage: true });
+    assert.deepEqual(await blade.boundingBox(), outbound);
+    await page.evaluate(() => { __pvz.game.resume(); __pvz.advance(1.9); __pvz.game.pause(); });
+    assert.equal(await page.locator('.banana-projectile.returning').count(), 1);
+    assert.ok((await blade.boundingBox()).y > outbound.y);
+    await page.evaluate(() => { __pvz.game.resume(); __pvz.advance(.95); __pvz.game.pause(); });
+    assert.deepEqual(await page.evaluate(() => __pvz.game.zombies.map(z => z.hp)), [120, 400]);
+    assert.equal(await blade.count(), 0);
+    console.log('PASS banana: shortcut 9, sprite, pause, return arc, two hits per zombie and cleanup');
+
+    await page.evaluate(() => __pvz.reset(1, 'free'));
+    const origin = page.locator('[data-row="2"][data-col="0"]');
+    await page.keyboard.press('9');
+    await origin.click();
+    await page.keyboard.press('4');
+    await page.locator('#fusion-book').click();
+    const names = new Set();
+    for (const tab of await page.locator('[data-recipe]').all()) {
+      await tab.click();
+      const recipes = await page.locator('#recipe-list article strong').allTextContents();
+      assert.equal(recipes.length, 9);
+      for (const name of recipes) names.add(name);
+    }
+    assert.equal(names.size, 45);
+    await page.keyboard.press('Escape');
+    assert.match(await origin.getAttribute('aria-label'), /可合成/);
+    await origin.click();
+    assert.match(await page.locator('.fusion-preview').innerText(), /冰弧飞蕉/);
+    await page.click('#cancel-fusion');
+    assert.equal(await page.locator('.fused').count(), 0);
+    await origin.click(); await page.click('#confirm-fusion');
+    assert.equal(await page.locator('.fused').count(), 1);
+    assert.deepEqual(await page.locator('.fused .fusion-art').evaluateAll(images => images.map(i => i.getAttribute('aria-label'))), ['冰弧飞蕉']);
+    assert.equal(await page.locator('#sun-count').textContent(), '150');
+    await page.keyboard.press('3'); await origin.click();
+    assert.equal(await page.locator('#confirm-fusion').count(), 0);
+    await page.click('#cancel-fusion');
+    await page.click('#start');
+    await page.evaluate(() => {
+      const g = __pvz.game; g.spawn('BucketheadZombie', 2, 640);
+      __pvz.advance(.8); g.pause();
+    });
+    assert.equal(await page.locator('.banana-projectile.icy').count(), 1);
+    assert.equal(await page.locator('.pea.ice').count(), 1);
+    await page.locator('.game-shell').screenshot({ path: 'test-results/fusion-battle.png' });
+    await page.evaluate(() => { __pvz.game.resume(); __pvz.advance(2.8); });
+    assert.ok(await page.evaluate(() => __pvz.game.zombies[0].hp <= 900 && __pvz.game.zombies[0].slow > 0));
+    await page.keyboard.press('s'); await origin.click();
+    assert.equal(await page.locator('.fused').count(), 0);
+    await page.click('#mode-adventure'); await page.click('#start');
+    await origin.click(); await page.keyboard.press('9'); await origin.click();
+    assert.equal(await page.locator('#confirm-fusion').isDisabled(), true);
+    assert.match(await page.locator('.fusion-error').innerText(), /阳光不足/);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('2'); await origin.click();
+    assert.equal(await page.evaluate(() => __pvz.game.status), 'paused');
+    await page.click('#confirm-fusion');
+    assert.equal(await page.evaluate(() => __pvz.game.status), 'playing');
+    assert.equal(await page.locator('#sun-count').textContent(), '0');
+    assert.ok(await page.evaluate(() => __pvz.game.cooldowns.Peashooter > 0));
+    await page.click('#mode-free');
+    assert.equal(await page.locator('.fused').count(), 0);
+    console.log('PASS fusion: 45 recipes, preview, cancel, confirm, combat, third seed, shovel, cost, pause/resume and reset');
+
+    // Compare actual decoded image sources across all three paths, one cell per recipe.
+    const checked = await page.evaluate(async () => {
+      __pvz.reset(1, 'free');
+      const get = selector => document.querySelector(selector);
+      const art = async wrapper => {
+        const sprites = wrapper.querySelectorAll('.fusion-art > :is(svg,img)');
+        if (sprites.length !== 1) throw Error('Expected one fusion sprite');
+        const image = sprites[0];
+        if (image.tagName === 'IMG') { await image.decode(); return image.src; }
+        if (!image.querySelector('.fruit') || image.getBoundingClientRect().width === 0) throw Error('Missing SVG');
+        // Compare geometry, gradients and joints without the per-instance paint IDs.
+        return image.outerHTML.replace(/sprout-\d+-/g, '');
+      };
+      const book = new Map();
+      get('#fusion-book').click();
+      for (const tab of document.querySelectorAll('[data-recipe]')) {
+        tab.click();
+        for (const entry of document.querySelectorAll('#recipe-list article')) {
+          book.set(entry.querySelector('strong').textContent, await art(entry));
+        }
+      }
+      get('#close-dialog').click();
+      const unique = new Set();
+      for (const [i, recipe] of PVZ.FUSIONS.entries()) {
+        const [a,b] = recipe.types;
+        const row = Math.floor(i / 9), col = i % 9;
+        const cell = get(`[data-row="${row}"][data-col="${col}"]`);
+        const select = id => {
+          const card = get(`[data-type="${id}"]`);
+          if (card.getAttribute('aria-pressed') !== 'true') card.click();
+        };
+        select(a); cell.click(); select(b); cell.click();
+        const preview = await art(get('.fusion-preview'));
+        get('#confirm-fusion').click();
+        const sprite = await art(document.querySelectorAll('.fused')[i]);
+        if (preview !== sprite || book.get(recipe.name) !== sprite) throw Error(recipe.name);
+        unique.add(sprite);
+      }
+      return unique.size;
+    });
+    assert.equal(checked, 45);
+    await page.waitForTimeout(650);
+    await page.locator('#scene-viewport').screenshot({ path: 'test-results/fusion-lawn.png' });
+    await page.evaluate(() => __pvz.reset(1, 'free'));
+    await page.keyboard.press('2');
+    await origin.click(); await origin.click();
+    assert.match(await page.locator('.fusion-preview h2').textContent(), /双发射手/);
+    await page.click('#confirm-fusion');
+    assert.equal(await page.locator('.fused img').getAttribute('src'), 'assets/Repeater.gif');
+    await page.click('#start');
+    await page.evaluate(() => {
+      const g = __pvz.game; g.spawn('BucketheadZombie', 2, 430);
+      __pvz.advance(.7); g.pause();
+    });
+    assert.equal(await page.locator('.pea').count(), 2);
+    await page.evaluate(() => { __pvz.game.resume(); __pvz.advance(.7); __pvz.game.pause(); });
+    assert.equal(await page.evaluate(() => __pvz.game.zombies[0].hp), 960);
+    console.log('PASS fusion: 45 unique sprites match across book, preview and lawn, pea upgrade and both shots');
+
+    const upgrades = await page.evaluate(() => PVZ.FUSIONS.filter(f => f.self).map(f => ({
+      type: f.types[0], ...PVZ.PLANTS.find(p => p.id === f.types[0]), result: f.name
+    })));
+    for (const {type,cost,cooldown,result} of upgrades) {
+      await page.evaluate(() => __pvz.reset(1,'free'));
+      const card = page.locator(`[data-type="${type}"]`);
+      if (await card.getAttribute('aria-pressed') !== 'true') await card.click();
+      await origin.click(); await page.click('#start');
+      await page.evaluate(cost => {
+        __pvz.game.nextSky = 9999; __pvz.game.sun = cost*3;
+      },cost);
+      await origin.click();
+      assert.equal(await page.locator('.fusion-preview h2').textContent(),result);
+      assert.match(await page.locator('.fusion-preview').textContent(),new RegExp(`消耗 ${cost} 阳光`));
+      await page.click('#confirm-fusion');
+      const state = await page.evaluate(type=>[__pvz.game.sun,__pvz.game.cooldowns[type],__pvz.game.plants[0].fusion.name], type);
+      assert.equal(state[0],2*cost);
+      assert.ok(state[1]>0 && state[1]<=cooldown);
+      assert.equal(state[2],result);
+    }
+    await page.evaluate(() => { __pvz.reset(1,'adventure'); __pvz.game.sun=300; });
+    await page.click('#start'); await page.click('#fusion-book');
+    await page.click('[data-recipe="CherryBomb"]'); await page.click('#pair-seeds');
+    await origin.click(); await page.click('#cancel-fusion');
+    assert.equal(await page.evaluate(()=>__pvz.game.sun),300);
+    await origin.click(); await page.click('#confirm-fusion');
+    assert.equal(await page.evaluate(()=>__pvz.game.sun),0);
+    assert.equal(await page.locator('.fused .fusion-art').getAttribute('aria-label'),'烈焰双樱');
+    console.log('PASS paid preview, confirmation and cooldown for every upgrade, two-card cherry planting and cancellation');
+
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     mobile.on('pageerror', e => errors.push(e.message));
     await mobile.goto(`${base}?test=1`);
@@ -277,6 +453,10 @@ const fs = require('node:fs');
       assert.deepEqual(broken, [], `${entry} has missing images`);
       assert.equal(await page.locator('.lawn-grid').evaluate(el => getComputedStyle(el).display), 'grid');
       assert.match(await page.locator('.scene').evaluate(el => getComputedStyle(el).backgroundImage), /lawn/);
+      await page.keyboard.press('2');
+      await page.locator('[data-row="0"][data-col="0"]').click();
+      await page.click('#confirm-fusion');
+      assert.equal(await page.locator('.fused svg .fruit').count(), 1);
       await page.locator('.brand').click();
       await page.locator('.seed-card').first().waitFor();
       assert.equal(await page.locator('#sun-count').textContent(), '150');

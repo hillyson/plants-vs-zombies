@@ -115,3 +115,31 @@
   #touch-selection { display: none; }
   .utility-buttons { flex-direction: column; gap: 8px; }
 }
+
+@media (max-width: 720px), (max-width: 1024px) and (pointer: coarse) {
+  #fusion-book { min-height: 44px; padding: 4px 8px; font-size: 11px; }
+  .game-status, .game-shell:fullscreen .game-status { justify-content: space-between; padding: 0 6px; }
+  .wave-progress { flex: none; }
+  #fusion-book span { display: inline; font-size: 10px; }
+  .fusion-hero { gap: 14px; margin: 10px 0; }
+  .fusion-hero .fusion-art { width: 78px; height: 78px; }
+  .fusion-hero h2 { font-size: 20px; }
+  .fusion-hero strong { font-size: 12px; }
+  .recipe-tabs { grid-template-columns: repeat(5,1fr); }
+  .recipe-tabs button { min-height: 48px; font-size: 9px; }
+  .recipe-tabs img { height: 25px; }
+  #recipe-list { grid-template-columns: 1fr; }
+  .fusion-preview,.fusion-book { font-size: 12px; }
+  .fusion-skill { padding: 10px; }
+  .dialog-inner:has(.fusion-preview) { padding: 24px 16px 16px; }
+}
+@media (max-width: 365px) { #fusion-book span { display: none; } }
+@media (orientation: landscape) and (max-width: 1024px) and (pointer: coarse), (orientation: landscape) and (max-width: 720px) {
+  #fusion-book { min-height: 38px; }
+  .fusion-hero { margin: 4px 0; }
+  .fusion-hero .fusion-art { width: 60px; height: 60px; }
+  .fusion-hero h2 { margin: 0; font-size: 17px; }
+  .fusion-preview>p, .fusion-actions { margin: 6px 0 0; }
+  .recipe-tabs { grid-template-columns: repeat(9,1fr); }
+  #recipe-list { grid-template-columns: 1fr 1fr; }
+}

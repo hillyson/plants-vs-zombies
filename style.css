@@ -57,11 +57,124 @@
 @media(max-width:720px){.mode-bar{flex-wrap:wrap;padding:10px 8px;gap:7px}.mode-bar>.mode-switch{width:100%}.mode-option{flex:1;padding:8px 10px;font-size:11px}#mode-description{font-size:9px}#adventure{display:block}}
 @media(max-height:500px){.game-shell:fullscreen .mode-bar{padding:4px 8px}.game-shell:fullscreen #mode-description{display:none}.game-shell:fullscreen .mode-option{min-height:30px;padding:5px 10px}.game-shell:fullscreen .seed-bank{min-height:96px;padding:4px 8px}.game-shell:fullscreen .seed-card{height:83px}.game-shell:fullscreen .seed-card .plant-art{height:43px}.game-shell:fullscreen .sun-bank img{width:30px;height:30px}.game-shell:fullscreen .sun-bank strong{font-size:22px;line-height:24px}.game-shell:fullscreen .shovel-button{height:76px}.game-shell:fullscreen .ready-banner{padding:4px 10px}.game-shell:fullscreen .ready-banner strong{font-size:12px}.game-shell:fullscreen .ready-banner p{font-size:9px;margin-top:2px}.game-shell:fullscreen .game-status{min-height:48px;padding:6px 12px}}
 
-.melon-plant img{transform-origin:50% 85%}
-.melon-plant.lobbing img{animation:melon-lob .4s ease-out}
 .melon-projectile{width:36px;height:30px;border-radius:48%;border:2px solid #294d24;background:repeating-linear-gradient(80deg,#385f28 0 4px,#86b845 5px 10px);box-shadow:inset -5px -5px 0 #294d2444,0 3px 4px #203e2933}
 .melon-projectile:after{content:"";position:absolute;left:7px;top:4px;width:12px;height:5px;border-radius:50%;background:#e5f5a977}
 .melon-splash{width:104px;height:76px;border-radius:50%;background:radial-gradient(ellipse,#ef746999,transparent 65%);animation:hit .45s ease-out forwards}
 .melon-splash i{position:absolute;width:26px;height:17px;border-radius:0 0 20px 20px;border:4px solid #69a23d;border-top:0;background:#f77b76;box-shadow:inset 0 -2px #f6e9ad}
 .melon-splash i:nth-child(1){left:2px;top:5px;rotate:-30deg}.melon-splash i:nth-child(2){right:0;top:8px;rotate:35deg}.melon-splash i:nth-child(3){left:17px;bottom:0;rotate:20deg}.melon-splash i:nth-child(4){right:15px;bottom:3px;rotate:-25deg}
-@keyframes melon-lob{0%{transform:rotate(-12deg) scaleY(.94)}45%{transform:rotate(9deg)}100%{transform:rotate(0)}}
+
+.banana-projectile{width:44px;height:44px}
+.banana-projectile img{position:relative;width:100%;height:100%;filter:drop-shadow(0 1px 2px #86430377)}
+.banana-projectile:before{content:"";position:absolute;right:50%;top:12px;width:68px;height:20px;background:linear-gradient(90deg,transparent,#ffe65799 60%,#fffbb6);clip-path:polygon(0 0,100% 10%,100% 100%,20% 85%,55% 60%,0 42%,65% 30%)}
+.banana-projectile.returning:before{right:auto;left:50%;transform:scaleX(-1)}
+.banana-hit{width:32px;height:32px;background:radial-gradient(white,#ffed54 55%,#ff9e20);clip-path:polygon(50% 0,60% 35%,90% 12%,68% 44%,100% 50%,63% 59%,80% 95%,52% 69%,36% 100%,35% 65%,0 73%,28% 51%,0 32%,37% 36%);animation:hit .23s ease-out forwards}
+@media(prefers-reduced-motion:reduce){.banana-projectile img{transform:none!important}}
+
+/* One unified sprite at every scale. */
+.fusion-art{display:block;flex:none;width:80px;height:80px}
+.fusion-art svg,.fusion-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #1b361845)}
+.fused .fusion-art{width:100%;height:100%}
+.fused.primed .fusion-art{filter:drop-shadow(0 0 6px #ff3d10);animation:target-pulse .22s alternate infinite;border-radius:50%}
+.fused.rearming .fusion-art:after{content:"";position:absolute;bottom:2px;right:4px;border-radius:50%;width:10px;height:10px;background:#765442;border:2px solid #e4d9bd}
+.fusion-bloom{width:80px;height:80px;border-radius:50%;border:4px solid #f9ee8e;box-shadow:0 0 18px #ffd759,inset 0 0 14px #fff9ac;animation:hit .55s ease-out forwards}
+.icy{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 5px #23d7ff)}
+.pea.water.returning:after{right:auto;left:24px;transform:scaleX(-1)}
+.lawn-cell.can-fuse:after{content:"";position:absolute;right:0;top:0;width:24px;height:24px;border-radius:50%;background:url('assets/FusionPlus.svg') center/contain no-repeat;box-shadow:0 2px 3px #1d3e2266;pointer-events:none}
+.scene.has-selection .lawn-cell.can-fuse:is(:hover,:focus-visible){border:2px dashed #fff298;background:#ffed6828}
+#fusion-book{display:flex;align-items:center;gap:9px;white-space:nowrap;min-height:38px;border:1px solid #80905b;border-radius:6px;color:#fceda1;background:#365d36;padding:6px 12px;font-size:12px}
+#fusion-book:hover{background:#486b36;border-color:#e1d57a}
+#fusion-book span{font-size:10px;color:#deeac1}
+dialog:has(.fusion-preview){width:min(460px,calc(100% - 20px))}
+.fusion-hero{display:flex;align-items:center;gap:22px;margin:18px 0}
+.fusion-hero .fusion-art{width:104px;height:104px}
+.fusion-hero h2{margin:0 0 5px;font-size:26px}
+.fusion-preview,.fusion-book{font-size:13px;line-height:1.65}
+.fusion-preview small,.fusion-book small{display:block;font-size:11px;color:#5b703b}
+.fusion-skill{padding:14px 18px;background:#e7edcf;border-left:3px solid #769852;border-radius:4px}
+.fusion-skill p,.fusion-book article p{margin:3px 0 0}
+.fusion-actions{display:flex;gap:10px;margin-top:16px}
+.fusion-actions button.dialog-button{margin:0;min-height:44px;flex:1}
+.fusion-error{color:#974021}
+#confirm-fusion:disabled{opacity:.55}
+.fusion-book h2{margin:6px 0}
+.fusion-book>p{margin:0;color:#526742}
+.recipe-tabs{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:16px 0}
+.recipe-tabs button{white-space:nowrap;letter-spacing:-.3px;border:1px solid #c6d3aa;border-radius:6px;background:#eeefdc;padding:4px 0;font-size:10px}
+.recipe-tabs button[aria-pressed=true]{background:#d9e996;border-color:#527742;box-shadow:inset 0 0 0 1px #527742}
+.recipe-tabs img{display:block;width:34px;height:33px;object-fit:contain;margin:0 auto 2px}
+#recipe-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#recipe-list article{display:flex;align-items:center;padding:10px;gap:10px;background:#e8edda;border-radius:8px}
+#recipe-list .fusion-art{width:64px;height:64px}
+#recipe-list p{font-size:11px;color:#466041}
+@media(max-width:1100px){
+  #fusion-book span{display:none}
+  .seed-hotkey{left:2px;top:2px}
+  .seed-name{letter-spacing:-.25px}
+}
+@media(min-width:721px) and (max-width:950px){
+  .seed-cards{min-width:0;overflow-x:auto;scrollbar-width:thin;padding:6px 3px}
+  .seed-card{flex:1 0 64px}
+  .tools{flex-shrink:0}
+  .game-status{gap:12px}
+  .progress-track{width:90px}
+}
+
+/* The root stays on the tile. Fruit, leaves and flowering shoots move on separate pivots. */
+.fusion-art svg{overflow:visible}
+.fusion-art :is(.trunk,.fruit,.fronds,.crest,.eyelids,.halo,.pod,.bud,.thrower,.jet,.sling,.bloom){transform-box:fill-box;transform-origin:50% 95%}
+.fusion-art .eyelids,.fusion-art .halo{transform-origin:center}
+.fusion-art .pod,.fusion-art .bud{transform-origin:12% 90%}
+.fusion-art .crest{transform-origin:40% 80%}
+.fusion-art .fruit{animation:fruit-bob 2.5s ease-in-out var(--phase,0s) infinite}
+.fusion-art .fronds,.banana-leaves{animation:leaf-lift 2.5s ease-in-out var(--phase,0s) infinite}
+.fusion-art .eyelids{animation:garden-blink 4.1s linear var(--phase,0s) infinite}
+.fusion-art .pod{animation:pod-breathe 1.8s ease-in-out var(--phase,0s) infinite}
+.fusion-art .pod.upper{animation-direction:reverse;animation-duration:2.1s}
+.fusion-art .crest{animation:crest-sway 2.2s ease-in-out var(--phase,0s) infinite}
+.fusion-art .halo{animation:halo-turn 5s ease-in-out var(--phase,0s) infinite}
+@keyframes fruit-bob{0%,100%{transform:rotate(-3deg) translateY(1px)}50%{transform:rotate(3.5deg) translateY(-4px)}}
+@keyframes leaf-lift{0%,100%{transform:scale(1.02,.92)}50%{transform:scale(.96,1.1)}}
+@keyframes garden-blink{0%,46%,51%,100%{transform:scaleY(1)}48.5%{transform:scaleY(.08)}}
+@keyframes pod-breathe{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes crest-sway{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-6deg)}}
+@keyframes halo-turn{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+
+.banana-stalk,.banana-body,.banana-leaves,.knot{position:absolute;inset:3px 0;display:block;transform-origin:50% 79%}
+.banana-body{inset:0;animation:banana-sway 2.1s ease-in-out var(--phase,0s) infinite}
+.banana-body img{clip-path:polygon(19% 0,100% 0,100% 72%,82% 74%,49% 81%,18% 70%,18% 49%,22% 38%,19% 32%)}
+.banana-leaves,.knot{background:url('assets/Banana.png') center/contain no-repeat;pointer-events:none}
+.knot{inset:0;clip-path:polygon(0 25%,21% 32%,24% 39%,19% 51%,0 55%);transform-origin:20% 37%;animation:tie-flutter 1.15s ease-in-out var(--phase,0s) infinite}
+.banana-leaves{clip-path:polygon(0 64%,15% 66%,22% 67%,29% 73%,36% 77%,42% 75%,51% 78%,56% 81%,60% 78%,66% 77%,74% 74%,79% 72%,88% 72%,100% 71%,100% 100%,0 100%);transform-origin:50% 95%}
+@keyframes banana-sway{0%,100%{transform:rotate(-5deg) translateY(1px)}45%{transform:rotate(5deg) translateY(-2px)}70%{transform:rotate(3deg)}}
+@keyframes tie-flutter{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}
+.melon-plant img{transform-origin:50% 90%;animation:melon-rest 2.7s ease-in-out var(--phase,0s) infinite}
+@keyframes melon-rest{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+
+/* Paired skills use distinct joints so, for example, an ice shot and a throw can overlap. */
+.act-throw .banana-stalk,.act-throw .thrower{animation:act-throw .48s ease-out both}
+.act-lob .sling,.melon-plant.act-lob img{animation:act-lob .54s ease-out both}
+.act-catch .banana-leaves,.act-catch .fronds{animation:act-catch .36s ease-out both}
+.act-water .jet,.divine-water-plant.act-water img{animation:act-water .52s ease-out both}
+.act-upper .upper .bud,.upgraded.act-upper img{animation:act-upper .26s ease-out both}
+.act-lower .lower .bud,.upgraded.act-lower img{animation:act-lower .29s ease-out both}
+.act-middle .middle .bud{animation:act-middle .28s ease-out both}
+.act-sun .bloom{animation:act-sun .85s ease-in-out both}
+.act-guard .trunk{animation:act-guard .32s ease-out both}
+.act-blast .fusion-art{animation:act-blast .52s ease-out both}
+@keyframes act-throw{0%,100%{transform:none}16%{transform:rotate(-16deg) translateY(3px)}42%{transform:rotate(18deg) translateY(-4px)}75%{transform:rotate(-6deg)}}
+@keyframes act-catch{0%,100%{transform:none}28%{transform:rotate(-7deg) scale(1.12,.74)}65%{transform:rotate(4deg) scale(.95,1.14)}}
+@keyframes act-lob{0%,100%{rotate:0deg;translate:0 0}18%{rotate:-15deg;translate:0 3px}42%{rotate:13deg;translate:1px -6px}72%{rotate:-5deg}}
+@keyframes act-water{0%,100%{translate:0 0}24%{translate:-9px -2px;filter:brightness(1.6) drop-shadow(0 0 5px #9cf7ff)}60%{translate:3px 0}}
+@keyframes act-upper{0%,100%{translate:0 0}24%{translate:-9px 3px}70%{translate:3px -1px}}
+@keyframes act-lower{0%,100%{translate:0 0}28%{translate:-10px 1px}66%{translate:3px -1px}}
+@keyframes act-middle{0%,100%{translate:0 0}22%{translate:-9px -1px}60%{translate:3px 0}}
+@keyframes act-sun{0%,100%{transform:none}40%{transform:translateY(-5px) scale(1.12);filter:brightness(1.32) drop-shadow(0 0 8px #ffcf29)}74%{transform:scale(.97)}}
+@keyframes act-guard{0%,100%{transform:none}24%{transform:rotate(-10deg) scaleY(.86);filter:brightness(1.5)}65%{transform:rotate(5deg)}}
+@keyframes act-blast{0%,100%{transform:none}25%{transform:scale(1.18);filter:brightness(1.5)}55%{transform:translateY(5px) scale(.86)}}
+.entity-layer.still .plant-entity,.entity-layer.still .plant-entity *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  .fusion-art *,.banana-plant *,.melon-plant img,.divine-water-plant img{animation:none!important}
+}
+#pair-seeds{min-height:44px;padding:6px 12px;background:#365b34;color:#fffadc;border:0;border-radius:6px;font-size:12px;margin-top:6px}
+#pair-seeds:hover{background:#527744}
+.pair-mode .seed-card.selected .seed-name:before{content:"×2";color:#a24b21;margin-right:2px}

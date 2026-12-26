@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [{
     name: 'portable-classic-scripts',
     generateBundle() {
-      for (const file of ['engine.js', 'app.js']) this.emitFile({ type: 'asset', fileName: file, source: readFileSync(local(file), 'utf8') });
+      for (const file of ['engine.js', 'fusion-art.js', 'app.js']) this.emitFile({ type: 'asset', fileName: file, source: readFileSync(local(file), 'utf8') });
     },
     closeBundle() {
       cpSync(local('assets'), local('dist/assets'), { recursive: true });
